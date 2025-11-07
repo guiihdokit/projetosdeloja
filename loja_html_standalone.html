@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Loja - Versão HTML (Standalone)</title>
+  <style>
+    :root{ --accent:#0b72d9; --bg:#f6f8fb; }
+    *{ box-sizing:border-box; }
+    body{ font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial; margin:0; background:var(--bg); color:#222; }
+    header{ background:white; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px; box-shadow:0 1px 6px rgba(0,0,0,0.06); }
+    header h1{ margin:0; font-size:18px; }
+    .tabs{ display:flex; gap:8px; }
+    .tab-btn{ background:transparent; border:1px solid transparent; padding:8px 12px; border-radius:8px; cursor:pointer; }
+    .tab-btn.active{ background:var(--accent); color:white; }
+
+    main{ padding:16px; max-width:1100px; margin:16px auto; }
+    .grid{ display:grid; grid-template-columns:1fr 360px; gap:16px; }
+    .panel{ background:white; padding:12px; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.06); }
+
+    .products-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
+    .card{ border-radius:10px; overflow:hidden; display:flex; flex-direction:column; }
+    .card .media{ height:150px; background:#eee; display:flex; align-items:center; justify-content:center; }
+    .card img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .card .body{ padding:12px; }
+    .card h3{ margin:0 0 6px 0; font-size:16px; }
+    .card p{ margin:0 0 8px 0; font-size:14px; color:#444; }
+    .card .actions{ margin-top:auto; display:flex; gap:8px; align-items:center; }
+    .btn{ border:none; padding:8px 10px; border-radius:8px; cursor:pointer; }
+    .btn.primary{ background:var(--accent); color:white; }
+    .btn.ghost{ background:transparent; border:1px solid #e5e7eb; }
+
+    .floating-cart{ position:fixed; right:18px; bottom:18px; padding:12px 14px; border-radius:24px; border:none; box-shadow:0 6px 20px rgba(0,0,0,0.12); background:var(--accent); color:white; z-index:1000; }
+
+    .modal{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.5); z-index:1200; }
+    .modal .modal-box{ width:95%; max-width:720px; max-height:80vh; overflow:auto; background:white; padding:16px; border-radius:8px; }
+
+    form .row{ display:flex; gap:8px; }
+    form input[type="text"], form input[type="number"], form textarea, form select{ width:100%; padding:8px; border-radius:6px; border:1px solid #e5e7eb; }
+    form label{ font-size:13px; color:#333; display:block; margin-bottom:6px; }
+    .admin-list{ display:flex; flex-direction:column; gap:8px; }
+    .admin-item{ display:flex; gap:8px; align-items:center; padding:8px; border-radius:8px; border:1px dashed #eee; }
+    .admin-item img{ width:72px; height:64px; object-fit:cover; border-radius:6px; }
+
+    @media(max-width:920px){ .grid{ grid-template-columns:1fr; } .products-grid{ grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); } }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <h1>Loja HTML — Standalone</h1>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="vitrine">Vitrine</button>
+        <button class="tab-btn" data-tab="admin">Gerenciador</button>
+      </div>
+    </div>
+    <div>
+      <button id="btn-cart" class="floating-cart">Carrinho (<span id="cart-count">0</span>)</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <div id="content" class="panel">
+        <!-- Vitrine content injected here -->
+        <section id="vitrine-section">
+          <div class="products-grid" id="products"></div>
+        </section>
+
+        <section id="admin-section" style="display:none;">
+          <h2>Gerenciador de Produtos</h2>
+          <div style="display:flex;gap:12px;flex-direction:column;">
+            <form id="form-add" class="panel" style="padding:12px;">
+              <input type="hidden" name="id" />
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <div style="flex:1;min-width:180px;">
+                  <label>Nome</label>
+                  <input name="nome" required />
+                </div>
+                <div style="width:140px;">
+                  <label>Quantidade</label>
+                  <input name="quantidade" type="number" min="0" value="0" />
+                </div>
+                <div style="width:160px;">
+                  <label>Preço (varejo)</label>
+                  <input name="preco_varejo" type="number" step="0.01" value="0" />
+                </div>
+                <div style="width:160px;">
+                  <label>Preço (atacado)</label>
+                  <input name="preco_atacado" type="number" step="0.01" value="0" />
+                </div>
+              </div>
+
+              <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+                <div style="flex:1;min-width:220px;">
+                  <label>Tamanhos (separados por vírgula)</label>
+                  <input name="tamanhos" placeholder="P,M,G" />
+                </div>
+                <div style="flex:1;min-width:220px;">
+                  <label>Cores (separadas por vírgula)</label>
+                  <input name="cores" placeholder="preto,branco" />
+                </div>
+                <div style="width:180px;">
+                  <label>Imagem</label>
+                  <input name="imagem" type="file" accept="image/*" />
+                </div>
+              </div>
+
+              <div style="margin-top:8px;">
+                <label>Descrição</label>
+                <textarea name="descricao" rows="3"></textarea>
+              </div>
+
+              <div style="display:flex;gap:8px;margin-top:12px;">
+                <button class="btn primary" type="submit">Salvar / Adicionar</button>
+                <button type="button" id="btn-cancel-edit" class="btn ghost">Cancelar edição</button>
+              </div>
+            </form>
+
+            <div>
+              <h3>Produtos Cadastrados</h3>
+              <div id="admin-products" class="admin-list"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="panel">
+        <h3>Ajuda Rápida</h3>
+        <p>Use a aba <strong>Gerenciador</strong> para adicionar, editar e remover produtos. As imagens são salvas localmente no navegador (no localStorage) como base64, portanto os produtos permanecem entre recarregamentos no mesmo navegador.</p>
+        <p>O botão de <strong>Carrinho</strong> abre o pedido — ao finalizar, o pedido é enviado via WhatsApp para: <strong>+55 11 99545-3845</strong>.</p>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Cart modal -->
+  <div id="cart-modal" class="modal" style="display:none;">
+    <div class="modal-box">
+      <button id="close-cart" class="btn ghost" style="float:right;">Fechar</button>
+      <h2>Carrinho</h2>
+      <div id="cart-items"></div>
+      <div id="cart-total" style="margin-top:8px;font-weight:600;"></div>
+      <div style="margin-top:12px;display:flex;gap:8px;">
+        <button id="send-whatsapp" class="btn primary">Enviar por WhatsApp</button>
+        <button id="clear-cart" class="btn ghost">Limpar carrinho</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Utilidades ---
+    const STORAGE_KEY = 'loja_html_produtos_v1';
+    const CART_KEY = 'loja_html_cart_v1';
+    const WHATS = '5511995453845'; // +55 11 99545-3845
+
+    function readStorage(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); }catch{ return []; } }
+    function writeStorage(v){ localStorage.setItem(STORAGE_KEY, JSON.stringify(v)); }
+    function readCart(){ try{ return JSON.parse(localStorage.getItem(CART_KEY)||'[]'); }catch{ return []; } }
+    function writeCart(v){ localStorage.setItem(CART_KEY, JSON.stringify(v)); updateCartCount(); }
+
+    // --- Tabs ---
+    document.querySelectorAll('.tab-btn').forEach(b=> b.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      const tab = b.dataset.tab;
+      document.getElementById('vitrine-section').style.display = tab === 'vitrine' ? '' : 'none';
+      document.getElementById('admin-section').style.display = tab === 'admin' ? '' : 'none';
+      if(tab==='admin') renderAdmin(); else renderProducts();
+    }));
+
+    // --- Product rendering ---
+    function renderProducts(){
+      const out = document.getElementById('products'); out.innerHTML = '';
+      const list = readStorage();
+      if(!list.length){ out.innerHTML = '<div style="padding:20px;border-radius:8px;background:#fff;border:1px dashed #eee">Nenhum produto cadastrado. Vá em Gerenciador para adicionar.</div>'; return; }
+      list.forEach(p=>{
+        const card = document.createElement('div'); card.className='card panel';
+        card.innerHTML = `
+          <div class="media">${p.imagem ? `<img src="${p.imagem}" alt="${p.nome}">` : '<div style="padding:12px;color:#666">Sem imagem</div>'}</div>
+          <div class="body">
+            <h3>${p.nome}</h3>
+            <p>${p.descricao || ''}</p>
+            <p style="font-weight:700">R$ ${Number(p.preco_varejo || 0).toFixed(2)}</p>
+            <div class="actions">
+              <select data-id="${p.id}" class="size-select">${(p.tamanhos||[]).map(s=>`<option value="${s}">${s}</option>`).join('')}</select>
+              <input type="number" min="1" value="1" data-id="${p.id}" class="qty-input" style="width:72px;padding:6px;border-radius:6px;border:1px solid #eee;" />
+              <button class="btn primary add-cart" data-id="${p.id}">Adicionar</button>
+            </div>
+          </div>`;
+        out.appendChild(card);
+      });
+      // add listeners
+      document.querySelectorAll('.add-cart').forEach(btn=> btn.addEventListener('click', ()=>{
+        const id = btn.dataset.id; const qtyEl = document.querySelector(`.qty-input[data-id="${id}"]`);
+        const sizeEl = document.querySelector(`.size-select[data-id="${id}"]`);
+        const qtd = Number(qtyEl.value)||1; const tamanho = sizeEl ? sizeEl.value : '';
+        const prod = readStorage().find(x=>x.id==id);
+        if(!prod) return alert('Produto não encontrado');
+        const cart = readCart();
+        const found = cart.find(c=>c.id==id && c.tamanho==tamanho);
+        if(found) found.qtd += qtd; else cart.push({ id: prod.id, nome: prod.nome, preco: Number(prod.preco_varejo||0), qtd, tamanho, imagem: prod.imagem });
+        writeCart(cart);
+        alert('Adicionado ao carrinho');
+      }));
+    }
+
+    // --- Admin ---
+    function renderAdmin(){
+      const el = document.getElementById('admin-products'); el.innerHTML = '';
+      const list = readStorage();
+      list.forEach(p=>{
+        const div = document.createElement('div'); div.className='admin-item';
+        div.innerHTML = `
+          <img src="${p.imagem||'data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'200\' height=\'160\'><rect width=\'100%\' height=\'100%\' fill=\'#eee\' /><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'#888\'>sem imagem</text></svg>'}" />
+          <div style="flex:1">
+            <strong>${p.nome}</strong>
+            <div>Qtd: ${p.quantidade} • R$ ${Number(p.preco_varejo||0).toFixed(2)}</div>
+            <div>Tamanhos: ${(p.tamanhos||[]).join(', ')}</div>
+            <div style="margin-top:8px;display:flex;gap:6px;"><button class="btn ghost btn-edit" data-id="${p.id}">Editar</button><button class="btn" data-id="${p.id}" style="background:#ff4d4f;color:white;border-radius:8px;">Remover</button></div>
+          </div>`;
+        el.appendChild(div);
+      });
+      // listeners for edit/delete
+      document.querySelectorAll('.btn-edit').forEach(b=> b.addEventListener('click', ()=>{
+        const id=b.dataset.id; const p = readStorage().find(x=>x.id==id); if(!p) return alert('Produto não encontrado');
+        const form = document.getElementById('form-add');
+        form.nome.value = p.nome; form.descricao.value = p.descricao||''; form.quantidade.value = p.quantidade||0; form.preco_varejo.value = p.preco_varejo||0; form.preco_atacado.value = p.preco_atacado||0; form.tamanhos.value = (p.tamanhos||[]).join(','); form.cores.value = (p.cores||[]).join(','); form.id.value = p.id;
+        // note: imagem file input cannot be populated programmatically; we keep existing base64 until user uploads new file
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }));
+      document.querySelectorAll('.admin-item button[style]').forEach(b=> b.addEventListener('click', ()=>{
+        const id = b.dataset.id; if(!confirm('Remover produto?')) return; const list = readStorage().filter(x=>x.id!=id); writeStorage(list); renderAdmin(); renderProducts();
+      }));
+    }
+
+    // form handling (add/edit)
+    document.getElementById('form-add').addEventListener('submit', async function(e){
+      e.preventDefault(); const f = e.target;
+      const id = f.id.value || (Date.now().toString(36));
+      const nome = f.nome.value.trim(); const descricao = f.descricao.value.trim(); const quantidade = Number(f.quantidade.value)||0;
+      const preco_varejo = Number(f.preco_varejo.value)||0; const preco_atacado = Number(f.preco_atacado.value)||0;
+      const tamanhos = f.tamanhos.value.split(',').map(s=>s.trim()).filter(Boolean);
+      const cores = f.cores ? f.cores.value.split(',').map(s=>s.trim()).filter(Boolean) : [];
+
+      // handle image file -> base64
+      let imgData = null;
+      const fileInput = f.imagem;
+      if(fileInput.files && fileInput.files[0]){
+        imgData = await fileToBase64(fileInput.files[0]);
+      }
+      const list = readStorage();
+      const existing = list.find(x=>x.id==id);
+      if(existing){
+        existing.nome = nome; existing.descricao = descricao; existing.quantidade = quantidade; existing.preco_varejo = preco_varejo; existing.preco_atacado = preco_atacado; existing.tamanhos = tamanhos; existing.cores = cores; if(imgData) existing.imagem = imgData;
+      } else {
+        list.unshift({ id, nome, descricao, quantidade, preco_varejo, preco_atacado, tamanhos, cores, imagem: imgData });
+      }
+      writeStorage(list);
+      f.reset(); f.id.value = '';
+      renderAdmin(); renderProducts();
+      alert('Produto salvo');
+    });
+
+    document.getElementById('btn-cancel-edit').addEventListener('click', ()=>{ const f=document.getElementById('form-add'); f.reset(); f.id.value=''; });
+
+    // helper: file to base64
+    function fileToBase64(file){ return new Promise((res, rej)=>{ const fr = new FileReader(); fr.onload = ()=>res(fr.result); fr.onerror = rej; fr.readAsDataURL(file); }); }
+
+    // --- Cart modal & actions ---
+    function updateCartCount(){ const c=readCart(); document.getElementById('cart-count').innerText = c.reduce((s,i)=>s+i.qtd,0); }
+    document.getElementById('btn-cart').addEventListener('click', ()=>{ document.getElementById('cart-modal').style.display='flex'; renderCart(); });
+    document.getElementById('close-cart').addEventListener('click', ()=>{ document.getElementById('cart-modal').style.display='none'; });
+    document.getElementById('clear-cart').addEventListener('click', ()=>{ if(!confirm('Limpar carrinho?')) return; writeCart([]); renderCart(); });
+
+    function renderCart(){ const el = document.getElementById('cart-items'); el.innerHTML = ''; const cart = readCart(); if(!cart.length){ el.innerHTML = '<p>Seu carrinho está vazio.</p>'; document.getElementById('cart-total').innerText=''; return; }
+      let total = 0; cart.forEach((it, idx)=>{ total += it.preco * it.qtd; const div=document.createElement('div'); div.style.display='flex'; div.style.gap='10px'; div.style.alignItems='center'; div.style.marginBottom='8px'; div.innerHTML = `
+        <img src="${it.imagem||''}" style="width:72px;height:64px;object-fit:cover;border-radius:6px;"/>
+        <div style="flex:1"> <strong>${it.nome}</strong><div>Tam: ${it.tamanho} • Qtd: <input type="number" min="1" value="${it.qtd}" data-idx="${idx}" class="cart-qty" style="width:64px;padding:6px;border-radius:6px;border:1px solid #eee;" /></div></div>
+        <div>R$ ${Number(it.preco).toFixed(2)} <div><button class="btn" data-idx="${idx}" style="background:#ff4d4f;color:white;border-radius:6px;">Remover</button></div></div>`;
+        el.appendChild(div);
+      });
+      document.getElementById('cart-total').innerText = 'Total: R$ ' + total.toFixed(2);
+      // listeners
+      document.querySelectorAll('.cart-qty').forEach(inp=> inp.addEventListener('change', ()=>{ const idx=inp.dataset.idx; const c=readCart(); c[idx].qtd = Number(inp.value)||1; writeCart(c); renderCart(); }));
+      document.querySelectorAll('[data-idx].btn').forEach(b=>{}); // noop
+      Array.from(el.querySelectorAll('button')).forEach(b=> b.addEventListener('click', ()=>{ const idx = b.dataset.idx; const c = readCart(); c.splice(idx,1); writeCart(c); renderCart(); }));
+    }
+
+    document.getElementById('send-whatsapp').addEventListener('click', ()=>{
+      const cart = readCart(); if(!cart.length) return alert('Carrinho vazio');
+      let text = 'Pedido%20via%20Loja%20HTML%0A%0A'; let total = 0;
+      cart.forEach(it=>{ text += encodeURIComponent(`${it.nome} - Tam:${it.tamanho} - Qtd:${it.qtd} - R$ ${Number(it.preco).toFixed(2)}\n`); total += it.preco * it.qtd; });
+      text += encodeURIComponent('\nTotal: R$ ' + total.toFixed(2));
+      const url = `https://api.whatsapp.com/send?phone=${WHATS}&text=${text}`;
+      window.open(url, '_blank');
+    });
+
+    // init
+    (function(){ renderProducts(); renderAdmin(); updateCartCount(); })();
+  </script>
+</body>
+</html>
